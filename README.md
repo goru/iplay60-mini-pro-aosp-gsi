@@ -1,0 +1,81 @@
+# iplay60-mini-pro-aosp-gsi
+
+Docker build for a generic arm64 AOSP 16 GSI with customizations.
+Tested on Alldocube iPlay60 mini Pro.
+
+Based on:
+
+- [TrebleDroid/treble_experimentations](https://github.com/TrebleDroid/treble_experimentations)
+- [ponces/treble_aosp](https://github.com/ponces/treble_aosp)
+
+## Customization
+
+- `overlay/`: Build-time default settings (resource overlay). Add or change values here.
+  - `frameworks/base/core/res/res/values/config.xml`: system config (dark theme by default)
+  - `frameworks/base/packages/SettingsProvider/res/values/defaults.xml`: initial settings (auto brightness, Bluetooth off, haptics off, touch/lock/charging/dial pad sounds off, etc.)
+  - Initial settings are applied only when the settings database is created (first boot / after wiping userdata).
+- `Dockerfile`: Disables tablet mode of Launcher3 by rewriting `MIN_TABLET_WIDTH` (not configurable by settings or overlays).
+
+## Build
+
+```
+docker build -t aosp .
+docker run --rm -it -v $(pwd)/out:/out aosp:latest
+```
+
+## Flash (iPlay60 mini Pro)
+
+- [Alldocube iPlay60 mini Pro](https://github.com/TrebleDroid/treble_experimentations/wiki/Alldocube-iPlay60-mini-Pro)
+- [iPlay 60 mini Pro-T812 Software Download](https://www.alldocube.com/en/software/14937/) (official stock firmware)
+- [How to Install Custom/GSI ROMs on iPlay 50 Mini/Pro/Max](https://droidwin.com/how-to-install-custom-gsi-roms-on-iplay-50-mini-pro-max/) (iPlay 50 series)
+- [How to Unlock Bootloader on iPlay 50 Mini/Pro/Max](https://droidwin.com/how-to-unlock-bootloader-on-iplay-50-mini-pro-max/) (iPlay 50 series)
+
+```
+# Prerequisites: enable Developer options, turn on "OEM unlocking" and "USB debugging",
+# and set screen lock to "None". Unlocking the bootloader wipes all data.
+
+adb reboot bootloader
+
+fastboot devices
+
+# Confirm on the tablet each time (Volume keys to select, Power key to confirm)
+fastboot flashing unlock
+fastboot flashing unlock_critical
+
+# flash vbmeta.img of stock firmware (official download page linked above)
+# Use vbmeta.img from the same firmware version as installed on the device.
+# ex. iPlay60miniPro(T812)_EN_20241205.rar:
+#   sha1sum vbmeta.img
+#   f3b8cc1d0ece365425de0e4501559c82f9412143 vbmeta.img
+
+fastboot --disable-verification flash vbmeta vbmeta.img
+# If the above fails, try:
+# fastboot --disable-verity --disable-verification flash vbmeta vbmeta.img
+
+fastboot reboot fastboot
+
+fastboot getvar current-slot   # should be "a" (product_a below assumes slot a)
+fastboot delete-logical-partition product_a   # can be skipped if it fails
+fastboot flash system out/system.img
+fastboot erase userdata
+fastboot erase metadata
+
+fastboot reboot
+
+# If it bootloops, boot to recovery with hardware keys and do a factory reset.
+```
+
+### Upgrade
+
+```
+adb reboot fastboot
+fastboot flash system out/system.img
+fastboot reboot
+# Wipe userdata/metadata when switching between vanilla and GApps builds.
+```
+
+## License
+
+This repository (Dockerfile, manifests and overlay) is licensed under the [MIT License](LICENSE).
+
+Upstream sources fetched during the build (AOSP, TrebleDroid, ponces/treble_aosp, vendor_gapps, etc.) are not included in this repository and remain under their own licenses.

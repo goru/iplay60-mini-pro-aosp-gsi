@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Build-time overrides for frameworks/base/core/res/res/values/config.xml -->
+<resources>
+    <!-- Dark theme by default (1: light, 2: dark) -->
+    <integer name="config_defaultNightMode">2</integer>
+</resources>
