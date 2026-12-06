@@ -15,6 +15,8 @@ Based on:
   - `frameworks/base/packages/SettingsProvider/res/values/defaults.xml`: initial settings (auto brightness, Bluetooth off, haptics off, touch/lock/charging/dial pad sounds off, etc.)
   - Initial settings are applied only when the settings database is created (first boot / after wiping userdata).
 - `Dockerfile`: Disables tablet mode of Launcher3 by rewriting `MIN_TABLET_WIDTH` (not configurable by settings or overlays).
+- `Dockerfile`: Excludes Pixel Launcher from GApps, since it overrides Launcher3.
+- `manifests/ponces-treble_aosp-gapps.xml`: GApps is pinned to a specific commit. Update `revision` to upgrade.
 
 ## Build
 

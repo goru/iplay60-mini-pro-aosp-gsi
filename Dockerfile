@@ -56,6 +56,11 @@ RUN cd packages/apps/Launcher3 &&\
 #RUN cd treble_app &&\
 #  patch -p1 </patches/treble_aosp/patches/personal/treble_app/0001-misc-Remove-securize-preference.patch
 
+# Exclude Pixel Launcher from GApps (it overrides Launcher3)
+RUN F=vendor/gapps/common/common-vendor.mk &&\
+  sed -i '/^[[:space:]]*NexusLauncherRelease[[:space:]]*\\\?$/d' $F &&\
+  ! grep -q 'NexusLauncherRelease' $F
+
 # Disable tablet mode of Launcher3 (treat any screen as phone)
 RUN cd packages/apps/Launcher3 &&\
   F1=src/com/android/launcher3/util/window/WindowManagerProxy.java &&\
