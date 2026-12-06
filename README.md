@@ -16,7 +16,7 @@ Based on:
   - Initial settings are applied only when the settings database is created (first boot / after wiping userdata).
 - `Dockerfile`: Disables tablet mode of Launcher3 by rewriting `MIN_TABLET_WIDTH` (not configurable by settings or overlays).
 - `Dockerfile`: Excludes Pixel Launcher from GApps, since it overrides Launcher3.
-- `manifests/ponces-treble_aosp-gapps.xml`: GApps is pinned to a specific commit. Update `revision` to upgrade.
+- `manifests/ponces-treble_aosp-gapps.xml`: GApps is pinned to a specific commit. Update `revision` to upgrade (see [Notes](#notes)).
 
 ## Build
 
@@ -75,6 +75,31 @@ fastboot flash system out/system.img
 fastboot reboot
 # Wipe userdata/metadata when switching between vanilla and GApps builds.
 ```
+
+## Notes
+
+### Updating GApps
+
+The upstream GApps repository rewrites its history, so the pinned commit may disappear (`repo sync` fails). To update:
+
+```
+# 1. Get the latest commit and set it to `revision` in manifests/ponces-treble_aosp-gapps.xml
+git ls-remote https://ponces26.visualstudio.com/DefaultCollection/vendor_gapps/_git/vendor_gapps refs/heads/android-16.0
+
+# 2. Check the contents of the new commit
+git clone --filter=blob:none --no-checkout --depth=1 -b android-16.0 \
+  https://ponces26.visualstudio.com/DefaultCollection/vendor_gapps/_git/vendor_gapps /tmp/vendor_gapps
+cd /tmp/vendor_gapps
+git checkout HEAD -- common/common-vendor.mk common/gapps.mk common/overlay common/rro_overlays
+git ls-tree -r --name-only HEAD | grep 'Android.bp$' | xargs git checkout HEAD --
+grep -rn "overrides:" --include=Android.bp common
+```
+
+Check the following:
+
+- `common/common-vendor.mk`: Added or removed apps in `PRODUCT_PACKAGES`. `NexusLauncherRelease` must still be listed one per line so that the `sed` in `Dockerfile` can remove it.
+- `common/proprietary/**/Android.bp`: `overrides:` of each app. Any app overriding AOSP apps (especially `Launcher3` / `Launcher3QuickStep`) replaces them.
+- `common/overlay/`, `common/rro_overlays/`: No resource overrides the values in `overlay/` of this repository (GApps overlays take precedence).
 
 ## License
 
