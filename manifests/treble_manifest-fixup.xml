@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Fixups for TrebleDroid/treble_manifest.
+  Local manifests are loaded in sorted file name order, and extend-project must
+  come after the project definition, so this file name must sort after manifest.xml.
+-->
+<manifest>
+  <!-- Upstream renamed the branch "pie" to "main", but treble_manifest still refers to "pie" -->
+  <extend-project name="vendor_hardware_overlay" revision="main" />
+</manifest>

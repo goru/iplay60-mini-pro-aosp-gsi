@@ -1,5 +1,4 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <manifest>
-  <project path="treble_app" name="TrebleDroid/treble_app" remote="github" revision="master" />
+  <project path="treble_app" name="TrebleDroid/treble_app" remote="github" revision="main" />
 </manifest>
-
