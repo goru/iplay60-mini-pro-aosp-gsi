@@ -81,6 +81,13 @@ RUN cd packages/apps/Launcher3 &&\
   grep -q 'MIN_TABLET_WIDTH = Integer.MAX_VALUE;' $F1 &&\
   grep -q 'smallestScreenWidthDp < Integer.MAX_VALUE;' $F2
 
+# Fix Launcher3 crash in hotseat education when the first screen does not exist
+# (it is not created when QSB_ON_FIRST_SCREEN is false and no item is on it)
+RUN cd packages/apps/Launcher3 &&\
+  F=quickstep/src/com/android/launcher3/hybridhotseat/HotseatEduController.java &&\
+  sed -i 's/canMigrateToFirstPage = cellLayout.makeSpaceForHotseatMigration(false);/canMigrateToFirstPage = cellLayout != null \&\& cellLayout.makeSpaceForHotseatMigration(false);/' $F &&\
+  grep -q 'canMigrateToFirstPage = cellLayout != null && cellLayout.makeSpaceForHotseatMigration(false);' $F
+
 # Build-time default settings (resource overlay, takes priority over other static overlays)
 COPY --chown=ubuntu:ubuntu overlay /repo/vendor/local/overlay
 RUN echo 'PRODUCT_PACKAGE_OVERLAYS := vendor/local/overlay $(PRODUCT_PACKAGE_OVERLAYS)' \
