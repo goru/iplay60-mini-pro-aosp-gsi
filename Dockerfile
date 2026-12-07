@@ -56,10 +56,21 @@ RUN cd packages/apps/Launcher3 &&\
 #RUN cd treble_app &&\
 #  patch -p1 </patches/treble_aosp/patches/personal/treble_app/0001-misc-Remove-securize-preference.patch
 
-# Exclude Pixel Launcher from GApps (it overrides Launcher3)
+# Exclude Pixel Launcher and Google wallpaper picker from GApps
+# - NexusLauncherRelease overrides Launcher3
+# - WallpaperPickerGoogleRelease needs a newer framework than this AOSP release
+# - Drop GMS overlay entries pointing to them, otherwise Launcher3 does not hold
+#   the recents role and crashes for lack of MANAGE_ACTIVITY_TASKS
 RUN F=vendor/gapps/common/common-vendor.mk &&\
-  sed -i '/^[[:space:]]*NexusLauncherRelease[[:space:]]*\\\?$/d' $F &&\
-  ! grep -q 'NexusLauncherRelease' $F
+  O=vendor/gapps/common/rro_overlays/GmsConfigOverlay/res/values/config.xml &&\
+  for P in NexusLauncherRelease WallpaperPickerGoogleRelease PixelThemesStub; do\
+    sed -i "/^[[:space:]]*$P[[:space:]]*\\\\\\?\$/d" $F &&\
+    ! grep -q "$P" $F || exit 1;\
+  done &&\
+  for C in config_recentsComponentName config_secondaryHomePackage config_wallpaperCropperPackage; do\
+    sed -i "/<string name=\"$C\"/d" $O &&\
+    ! grep -q "name=\"$C\"" $O || exit 1;\
+  done
 
 # Disable tablet mode of Launcher3 (treat any screen as phone)
 RUN cd packages/apps/Launcher3 &&\

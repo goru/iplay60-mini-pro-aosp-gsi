@@ -15,7 +15,7 @@ Based on:
   - `frameworks/base/packages/SettingsProvider/res/values/defaults.xml`: initial settings (auto brightness, Bluetooth off, haptics off, touch/lock/charging/dial pad sounds off, etc.)
   - Initial settings are applied only when the settings database is created (first boot / after wiping userdata).
 - `Dockerfile`: Disables tablet mode of Launcher3 by rewriting `MIN_TABLET_WIDTH` (not configurable by settings or overlays).
-- `Dockerfile`: Excludes Pixel Launcher from GApps, since it overrides Launcher3.
+- `Dockerfile`: Excludes Pixel Launcher (overrides Launcher3) and Google wallpaper picker (needs a newer framework) from GApps, along with the GMS overlay entries pointing to them.
 - `manifests/ponces-treble_aosp-gapps.xml`: GApps is pinned to a specific commit. Update `revision` to upgrade (see [Notes](#notes)).
 
 ## Build
@@ -97,9 +97,10 @@ grep -rn "overrides:" --include=Android.bp common
 
 Check the following:
 
-- `common/common-vendor.mk`: Added or removed apps in `PRODUCT_PACKAGES`. `NexusLauncherRelease` must still be listed one per line so that the `sed` in `Dockerfile` can remove it.
+- `common/common-vendor.mk`: Added or removed apps in `PRODUCT_PACKAGES`. The apps excluded in `Dockerfile` must still be listed one per line so that the `sed` can remove them.
 - `common/proprietary/**/Android.bp`: `overrides:` of each app. Any app overriding AOSP apps (especially `Launcher3` / `Launcher3QuickStep`) replaces them.
-- `common/overlay/`, `common/rro_overlays/`: No resource overrides the values in `overlay/` of this repository (GApps overlays take precedence).
+- `common/overlay/`, `common/rro_overlays/`: No resource overrides the values in `overlay/` of this repository (GApps overlays take precedence), and no resource points to an excluded app (e.g. `config_recentsComponentName`).
+- Apps built for a newer Android release than the AOSP base may crash (e.g. `NoSuchMethodError` in logcat).
 
 ## License
 
